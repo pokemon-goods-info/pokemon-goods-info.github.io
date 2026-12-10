@@ -15,7 +15,9 @@
     else { d = dt(i.a); cls = "ann"; lab = "発表"; }
     var y = d.getFullYear() !== today.getFullYear() ? '<span class="y">' + d.getFullYear() + "</span>" : "";
     var chips = i.p.map(function (p) { return '<a class="chip" href="pokemon/' + p + '.html">' + esc(names[p]) + "</a>"; }).join("");
-    return '<li class="item"><div class="date ' + cls + '"><span class="lab">' + lab + '</span><span class="md">' +
+    var th = i.img ? '<a class="thumb" href="' + esc(i.u) + '" target="_blank" rel="noopener"><img src="' + esc(i.img) +
+      '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : "";
+    return '<li class="item">' + th + '<div class="date ' + cls + '"><span class="lab">' + lab + '</span><span class="md">' +
       (d.getMonth() + 1) + "/" + d.getDate() + "</span>" + y + '</div><div class="body">' +
       '<a class="title" href="' + esc(i.u) + '" target="_blank" rel="noopener">' + esc(i.t) + '<span class="ext">↗</span></a>' +
       '<span class="maker">' + esc(i.m) + "</span>" + sched(i) + (chips ? '<div class="chips">' + chips + "</div>" : "") + "</div></li>";
@@ -96,7 +98,9 @@
   if (up.length) {
     $("upcoming").innerHTML = up.slice(0, 12).map(function (e) {
       var d = dt(e.d), i = e.i;
-      return '<a class="up' + (/予約|抽選|受注/.test(e.lab) ? " rsv" : "") + '" href="' + esc(i.u) + '" target="_blank" rel="noopener"><div class="d">' +
+      return '<a class="up' + (/予約|抽選|受注/.test(e.lab) ? " rsv" : "") + '" href="' + esc(i.u) + '" target="_blank" rel="noopener">' +
+        (i.img ? '<span class="up-img"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>' : "") +
+        '<div class="d">' +
         (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）" + e.lab + '</div><div class="t">' + esc(i.t) +
         '</div><div class="m">' + esc(i.m) + "</div></a>";
     }).join("");
