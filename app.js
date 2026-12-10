@@ -62,7 +62,7 @@
     var m = $("more");
     if (m) m.onclick = function () { limit += 30; draw(grouped); };
   }
-  function latest() { render("新着グッズ", items, true); $("clear").hidden = true; }
+  function latest() { render("新着グッズ", items, true); $("clear").hidden = true; $("hint").hidden = true; }
   // 日付の選択・名前の検索を解除して、すべての新着グッズに戻す
   function clearAll() {
     sel = null; $("q").value = "";
@@ -93,11 +93,19 @@
     }).join("");
     box.hidden = false;
   }
-  function choose(n) { $("q").value = n; box.hidden = true; $("q").dispatchEvent(new Event("input")); box.hidden = true; }
+  function choose(n) { $("q").value = n; $("q").dispatchEvent(new Event("input")); box.hidden = true; toResults(); }
+  // 結果の一覧はページの下の方にあるので、決めたらそこまで動かす（キーボードも閉じる）
+  function toResults() {
+    box.hidden = true; $("q").blur();
+    // キーボードが閉じて画面の高さが変わってから動かす（先に動かすと位置がずれる）
+    setTimeout(function () { window.scrollTo({ top: $("listhead").getBoundingClientRect().top + window.pageYOffset - 8, behavior: "smooth" }); }, 120);
+  }
+  $("hint").onclick = toResults;
   box.addEventListener("mousedown", function (e) { e.preventDefault(); });  // 押した瞬間に入力欄のフォーカスが外れて消えないように
   box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) choose(b.getAttribute("data-n")); });
   $("q").addEventListener("keydown", function (e) {
     var bs = box.querySelectorAll("button");
+    if (e.key === "Enter" && (box.hidden || pick < 0)) { e.preventDefault(); toResults(); return; }  // キーボードの「検索」
     if (box.hidden || !bs.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -120,6 +128,8 @@
       return (!exact.length && i.t.indexOf(q) >= 0) || i.p.some(function (p) { return ids.indexOf(String(p)) >= 0; });
     });
     render("「" + raw + "」のグッズ", hit, true);
+    $("hint").hidden = false;
+    $("hint").textContent = hit.length ? "↓ " + hit.length + " 件見つかりました（タップで表示）" : "見つかりませんでした。別の名前でも探してみてください。";
   });
 
   // ---------- これから発売 ----------
