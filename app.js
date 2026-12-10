@@ -25,9 +25,14 @@
   // 売り場ごとの日程（店頭とオンラインで日が違うときなど）。build.py の sched_html() と同じ形
   function sched(i) {
     if (!i.ds || !i.ds.length) return "";
+    var md = function (d) { return (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）"; };
     return '<ul class="sched">' + i.ds.map(function (s) {
-      var d = dt(s[2]);
-      return "<li><b>" + esc(s[1] || "") + "</b> " + (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）" + (s[3] || "") + " " + esc(s[0]) + "</li>";
+      var d = dt(s[2]), u = s[4] ? dt(s[4]) : null, rsv = s[0] !== "発売";
+      var span = md(d) + (s[3] || "") + (u ? "〜" + md(u) : "");
+      // 今まさに受付中・今日からのものに目印（build.py の sched_html() と同じ）
+      var live = (u && d <= today && today <= u) || +d === +today;
+      var badge = live && rsv ? '<span class="live">受付中</span>' : (+d === +today ? '<span class="live">今日から</span>' : "");
+      return '<li class="' + (rsv ? "rsv" : "") + '"><b>' + esc(s[0]) + "</b> " + span + ' <span class="wh">' + esc(s[1] || "") + "</span>" + badge + "</li>";
     }).join("") + "</ul>";
   }
 
@@ -137,7 +142,7 @@
   // 発売日と予約開始日の両方を「予定」として並べる
   // 売り場ごとの日程があればそれを使い、無ければ発売日・予約開始日を使う
   function events(i) {
-    if (i.ds && i.ds.length) return i.ds.map(function (s) { return { d: s[2], lab: (s[1] ? s[1] + " " : "") + (s[3] ? s[3] + "〜" : "") + s[0] }; });
+    if (i.ds && i.ds.length) return i.ds.map(function (s) { return { d: s[2], lab: (s[1] ? s[1] + " " : "") + (s[3] ? s[3] + "〜" : "") + s[0] + (s[4] ? "（〜" + (dt(s[4]).getMonth() + 1) + "/" + dt(s[4]).getDate() + "）" : "") }; });
     var ev = [];
     if (i.r) ev.push({ d: i.r, lab: "発売" });
     if (i.v && i.v !== i.r) ev.push({ d: i.v, lab: "予約開始" });
