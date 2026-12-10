@@ -181,3 +181,4 @@ footer::before { content: ""; display: block; height: 10px; background: var(--cr
 .hint { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--red); color: #fff;
         font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; }
 .hint[hidden] { display: none; }
+.suggest .ct.zero { color: var(--muted); font-weight: 400; }

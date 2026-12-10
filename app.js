@@ -1,5 +1,5 @@
 (function () {
-  var D = window.GOODS, items = D.items, names = D.names;
+  var D = window.GOODS, items = D.items, names = D.names, all = D.all || D.names;
   var today = new Date(D.today + "T00:00:00");
   var W = "日月火水木金土";
   var $ = function (id) { return document.getElementById(id); };
@@ -80,16 +80,17 @@
   function suggest(raw) {
     var q = kata(raw.trim());
     if (!q) { box.hidden = true; return; }
-    var hit = Object.keys(names).filter(function (p) { return names[p].indexOf(q) >= 0; });
+    var hit = Object.keys(all).filter(function (p) { return all[p].indexOf(q) >= 0; });  // 1025 匹すべてから
     hit.sort(function (a, b) {
-      var sa = names[a].indexOf(q) === 0 ? 0 : 1, sb = names[b].indexOf(q) === 0 ? 0 : 1;
-      return sa - sb || names[a].localeCompare(names[b], "ja");
+      var sa = all[a].indexOf(q) === 0 ? 0 : 1, sb = all[b].indexOf(q) === 0 ? 0 : 1;
+      return sa - sb || all[a].localeCompare(all[b], "ja");
     });
     pick = -1;
     if (!hit.length) { box.hidden = true; return; }
     box.innerHTML = hit.slice(0, 10).map(function (p) {
-      return '<li role="option"><button type="button" data-n="' + esc(names[p]) + '"><span class="no">No.' + ("000" + p).slice(-4) +
-        '</span><span class="nm">' + esc(names[p]) + '</span><span class="ct">' + (count[p] || 0) + "件</span></button></li>";
+      var c = count[p] || 0;
+      return '<li role="option"><button type="button" data-n="' + esc(all[p]) + '"><span class="no">No.' + ("000" + p).slice(-4) +
+        '</span><span class="nm">' + esc(all[p]) + '</span><span class="ct' + (c ? "" : " zero") + '">' + (c ? c + "件" : "まだなし") + "</span></button></li>";
     }).join("");
     box.hidden = false;
   }
@@ -129,7 +130,7 @@
     });
     render("「" + raw + "」のグッズ", hit, true);
     $("hint").hidden = false;
-    $("hint").textContent = hit.length ? "↓ " + hit.length + " 件見つかりました（タップで表示）" : "見つかりませんでした。別の名前でも探してみてください。";
+    $("hint").textContent = hit.length ? "↓ " + hit.length + " 件見つかりました（タップで表示）" : "「" + raw + "」のグッズは、まだ見つかっていません。新作が出たらここに載ります。";
   });
 
   // ---------- これから発売 ----------
