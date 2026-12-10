@@ -18,7 +18,15 @@
     return '<li class="item"><div class="date ' + cls + '"><span class="lab">' + lab + '</span><span class="md">' +
       (d.getMonth() + 1) + "/" + d.getDate() + "</span>" + y + '</div><div class="body">' +
       '<a class="title" href="' + esc(i.u) + '" target="_blank" rel="noopener">' + esc(i.t) + '<span class="ext">↗</span></a>' +
-      '<span class="maker">' + esc(i.m) + "</span>" + (chips ? '<div class="chips">' + chips + "</div>" : "") + "</div></li>";
+      '<span class="maker">' + esc(i.m) + "</span>" + sched(i) + (chips ? '<div class="chips">' + chips + "</div>" : "") + "</div></li>";
+  }
+  // 売り場ごとの日程（店頭とオンラインで日が違うときなど）。build.py の sched_html() と同じ形
+  function sched(i) {
+    if (!i.ds || !i.ds.length) return "";
+    return '<ul class="sched">' + i.ds.map(function (s) {
+      var d = dt(s[2]);
+      return "<li><b>" + esc(s[1] || "") + "</b> " + (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）" + (s[3] || "") + " " + esc(s[0]) + "</li>";
+    }).join("") + "</ul>";
   }
 
   // 日付ごとに見出しを付けて並べる。多いときは「もっと見る」で続きを出す
@@ -72,16 +80,23 @@
 
   // ---------- これから発売 ----------
   // 発売日と予約開始日の両方を「予定」として並べる
+  // 売り場ごとの日程があればそれを使い、無ければ発売日・予約開始日を使う
+  function events(i) {
+    if (i.ds && i.ds.length) return i.ds.map(function (s) { return { d: s[2], lab: (s[1] ? s[1] + " " : "") + (s[3] ? s[3] + "〜" : "") + s[0] }; });
+    var ev = [];
+    if (i.r) ev.push({ d: i.r, lab: "発売" });
+    if (i.v && i.v !== i.r) ev.push({ d: i.v, lab: "予約開始" });
+    return ev;
+  }
   var up = [];
   items.forEach(function (i) {
-    if (i.r && dt(i.r) >= today) up.push({ i: i, d: i.r, lab: "発売" });
-    if (i.v && dt(i.v) >= today) up.push({ i: i, d: i.v, lab: "予約開始" });
+    events(i).forEach(function (e) { if (dt(e.d) >= today) up.push({ i: i, d: e.d, lab: e.lab }); });
   });
   up.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   if (up.length) {
     $("upcoming").innerHTML = up.slice(0, 12).map(function (e) {
       var d = dt(e.d), i = e.i;
-      return '<a class="up' + (e.lab === "予約開始" ? " rsv" : "") + '" href="' + esc(i.u) + '" target="_blank" rel="noopener"><div class="d">' +
+      return '<a class="up' + (/予約|抽選|受注/.test(e.lab) ? " rsv" : "") + '" href="' + esc(i.u) + '" target="_blank" rel="noopener"><div class="d">' +
         (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）" + e.lab + '</div><div class="t">' + esc(i.t) +
         '</div><div class="m">' + esc(i.m) + "</div></a>";
     }).join("");
@@ -93,8 +108,8 @@
   var cur = new Date(today.getFullYear(), today.getMonth(), 1), sel = null, byDay = {};
   // 発売日と予約開始日の両方をカレンダーに載せる
   items.forEach(function (i) {
-    if (i.r) (byDay[i.r] = byDay[i.r] || []).push(i);
-    if (i.v && i.v !== i.r) (byDay[i.v] = byDay[i.v] || []).push(i);
+    var seen = {};
+    events(i).forEach(function (e) { if (!seen[e.d]) { seen[e.d] = 1; (byDay[e.d] = byDay[e.d] || []).push(i); } });
   });
   function ymd(y, m, d) { return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2); }
   function cal() {

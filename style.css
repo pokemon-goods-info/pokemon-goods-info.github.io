@@ -143,3 +143,5 @@ footer::before { content: ""; display: block; height: 10px; background: var(--cr
 .prose p { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; font-size: 14px; line-height: 1.8; box-shadow: var(--shadow); }
 .prose a { color: var(--chip-fg); font-weight: 700; }
 .foot-in p a { color: #fff; }
+.sched { list-style: none; margin: 6px 0 0; padding: 7px 10px; border-radius: 10px; background: var(--bg); font-size: 12.5px; line-height: 1.7; }
+.sched b { color: var(--fg); }
