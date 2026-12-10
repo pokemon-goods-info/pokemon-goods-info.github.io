@@ -1,0 +1,124 @@
+(function () {
+  var D = window.GOODS, items = D.items, names = D.names;
+  var today = new Date(D.today + "T00:00:00");
+  var W = "日月火水木金土";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var dt = function (s) { return new Date(s + "T00:00:00"); };
+  var key = function (i) { return i.r || i.v || i.a; };
+
+  // ---------- 1 件のカード（build.py の item_li と同じ形） ----------
+  function card(i) {
+    var cls, lab, d;
+    if (i.r) { d = dt(i.r); var fut = d > today; cls = fut ? "future" : ""; lab = fut ? "発売予定" : "発売"; }
+    else if (i.v) { d = dt(i.v); cls = "future"; lab = "予約開始"; }
+    else { d = dt(i.a); cls = "ann"; lab = "発表"; }
+    var y = d.getFullYear() !== today.getFullYear() ? '<span class="y">' + d.getFullYear() + "</span>" : "";
+    var chips = i.p.map(function (p) { return '<a class="chip" href="pokemon/' + p + '.html">' + esc(names[p]) + "</a>"; }).join("");
+    return '<li class="item"><div class="date ' + cls + '"><span class="lab">' + lab + '</span><span class="md">' +
+      (d.getMonth() + 1) + "/" + d.getDate() + "</span>" + y + '</div><div class="body">' +
+      '<a class="title" href="' + esc(i.u) + '" target="_blank" rel="noopener">' + esc(i.t) + '<span class="ext">↗</span></a>' +
+      '<span class="maker">' + esc(i.m) + "</span>" + (chips ? '<div class="chips">' + chips + "</div>" : "") + "</div></li>";
+  }
+
+  // 日付ごとに見出しを付けて並べる。多いときは「もっと見る」で続きを出す
+  var shown = [], limit = 0;
+  function render(head, list, grouped) {
+    shown = list; limit = 30;
+    $("listhead").firstChild.nodeValue = head + " ";
+    $("count").textContent = list.length ? list.length + " 件" : "";
+    draw(grouped);
+  }
+  function draw(grouped) {
+    var out = "", last = "";
+    if (!shown.length) out = '<p class="empty-msg">見つかりませんでした。別の名前でも探してみてください。</p>';
+    var chunk = shown.slice(0, limit);
+    var buf = [];
+    chunk.forEach(function (i) {
+      var k = key(i);
+      if (grouped && k !== last) {
+        if (buf.length) out += '<ul class="items">' + buf.join("") + "</ul>";
+        buf = [];
+        var d = dt(k);
+        out += '<h3 class="dayhead">' + (d.getFullYear() !== today.getFullYear() ? d.getFullYear() + "年" : "") +
+          (d.getMonth() + 1) + "月" + d.getDate() + "日（" + W[d.getDay()] + "）</h3>";
+        last = k;
+      }
+      buf.push(card(i));
+    });
+    if (buf.length) out += '<ul class="items">' + buf.join("") + "</ul>";
+    if (shown.length > limit) out += '<button class="more" id="more">もっと見る（残り ' + (shown.length - limit) + " 件）</button>";
+    $("list").innerHTML = out;
+    var m = $("more");
+    if (m) m.onclick = function () { limit += 30; draw(grouped); };
+  }
+  function latest() { render("新着グッズ", items, true); }
+
+  // ---------- 推しの名前で探す（ひらがなでも OK） ----------
+  var dl = $("pk");
+  Object.keys(names).forEach(function (p) { var o = document.createElement("option"); o.value = names[p]; dl.appendChild(o); });
+  function kata(s) { return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }); }
+  $("q").addEventListener("input", function () {
+    var raw = this.value.trim(), q = kata(raw);
+    if (!q) return latest();
+    // ポケモン名とぴったり同じなら、そのポケモンのタグだけで探す（「プリン」で「プリント」を拾わない）
+    var exact = Object.keys(names).filter(function (p) { return names[p] === q; });
+    var ids = exact.length ? exact : Object.keys(names).filter(function (p) { return names[p].indexOf(q) >= 0; });
+    var hit = items.filter(function (i) {
+      return (!exact.length && i.t.indexOf(q) >= 0) || i.p.some(function (p) { return ids.indexOf(String(p)) >= 0; });
+    });
+    render("「" + raw + "」のグッズ", hit, true);
+  });
+
+  // ---------- これから発売 ----------
+  // 発売日と予約開始日の両方を「予定」として並べる
+  var up = [];
+  items.forEach(function (i) {
+    if (i.r && dt(i.r) >= today) up.push({ i: i, d: i.r, lab: "発売" });
+    if (i.v && dt(i.v) >= today) up.push({ i: i, d: i.v, lab: "予約開始" });
+  });
+  up.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  if (up.length) {
+    $("upcoming").innerHTML = up.slice(0, 12).map(function (e) {
+      var d = dt(e.d), i = e.i;
+      return '<a class="up' + (e.lab === "予約開始" ? " rsv" : "") + '" href="' + esc(i.u) + '" target="_blank" rel="noopener"><div class="d">' +
+        (d.getMonth() + 1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）" + e.lab + '</div><div class="t">' + esc(i.t) +
+        '</div><div class="m">' + esc(i.m) + "</div></a>";
+    }).join("");
+  } else {
+    $("upsec").hidden = true;
+  }
+
+  // ---------- カレンダー ----------
+  var cur = new Date(today.getFullYear(), today.getMonth(), 1), sel = null, byDay = {};
+  // 発売日と予約開始日の両方をカレンダーに載せる
+  items.forEach(function (i) {
+    if (i.r) (byDay[i.r] = byDay[i.r] || []).push(i);
+    if (i.v && i.v !== i.r) (byDay[i.v] = byDay[i.v] || []).push(i);
+  });
+  function ymd(y, m, d) { return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2); }
+  function cal() {
+    var y = cur.getFullYear(), m = cur.getMonth();
+    $("ym").textContent = y + "年" + (m + 1) + "月";
+    var h = W.split("").map(function (w, k) { return '<div class="dow' + (k === 0 ? " sun" : k === 6 ? " sat" : "") + '">' + w + "</div>"; }).join("");
+    var start = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    for (var k = 0; k < start; k++) h += '<div class="day empty"></div>';
+    for (var d = 1; d <= days; d++) {
+      var kk = ymd(y, m, d), n = (byDay[kk] || []).length, wd = (start + d - 1) % 7;
+      var cls = "day" + (n ? " has" : "") + (kk === D.today ? " today" : "") + (kk === sel ? " sel" : "") + (wd === 0 ? " sun" : wd === 6 ? " sat" : "");
+      h += '<button class="' + cls + '" data-k="' + kk + '" aria-label="' + (m + 1) + "月" + d + "日 " + n + '件"><span class="n">' + d + "</span>" +
+        (n ? '<span class="cnt">' + n + "件</span>" : "") + "</button>";
+    }
+    $("grid").innerHTML = h;
+  }
+  $("grid").addEventListener("click", function (e) {
+    var b = e.target.closest("button.day"); if (!b) return;
+    sel = b.getAttribute("data-k"); cal();
+    var d = dt(sel);
+    render((d.getMonth() + 1) + "月" + d.getDate() + "日（" + W[d.getDay()] + "）の発売・予約", byDay[sel] || [], false);
+    $("listhead").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("prev").onclick = function () { cur.setMonth(cur.getMonth() - 1); cal(); };
+  $("next").onclick = function () { cur.setMonth(cur.getMonth() + 1); cal(); };
+  cal(); latest();
+})();

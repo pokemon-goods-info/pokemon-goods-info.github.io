@@ -1,0 +1,145 @@
+/* ポケモングッズ速報（非公式）— X アカウントと同じ、赤・黒・クリームのボール柄 */
+:root {
+  --red: #e94b3c; --red-2: #ff7a5c; --ink: #2b2b33; --cream: #fff8ec;
+  --bg: #fbf6ee; --card: #ffffff; --fg: #24242b; --muted: #75707a; --line: #ece4d8;
+  --chip: #fde9e4; --chip-fg: #c23c2f; --future: #2563c9; --future-soft: #e6eeff;
+  --sat: #2563c9; --sun: #d9362b; --shadow: 0 1px 0 rgba(43, 43, 51, .06), 0 6px 18px rgba(43, 43, 51, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16161b; --card: #1f1f26; --fg: #ecebef; --muted: #a3a0aa; --line: #2e2d36;
+    --chip: #3a2220; --chip-fg: #ff8f7f; --future: #7fa8ff; --future-soft: #1d2740;
+    --sat: #7fa8ff; --sun: #ff8f7f; --cream: #f3ead9; --shadow: 0 1px 0 rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.65 "M PLUS Rounded 1c", system-ui, -apple-system, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: inherit; }
+img { max-width: 100%; }
+
+/* ---------- ヘッダー（ボールの上半分） ---------- */
+.top { background: linear-gradient(180deg, var(--red-2), var(--red)); color: #fff; position: relative; }
+.top::after { content: ""; display: block; height: 10px; background: var(--ink); }
+.top-in { max-width: 880px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: .02em; }
+.ball { width: 26px; height: 26px; border-radius: 50%; flex: none; position: relative;
+        background: linear-gradient(180deg, #fff 0 44%, var(--ink) 44% 56%, var(--cream) 56%); border: 3px solid var(--ink); }
+.ball::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+               border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.badge { font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, .22); border-radius: 99px; padding: 1px 9px; }
+.top-link { margin-left: auto; font-size: 13px; font-weight: 700; text-decoration: none; background: var(--ink); color: #fff;
+            padding: 6px 12px; border-radius: 99px; white-space: nowrap; }
+.top-link:hover { background: #000; }
+
+main { max-width: 880px; margin: 0 auto; padding: 0 16px 24px; }
+
+/* ---------- 検索（主役） ---------- */
+.hero { background: var(--card); border-radius: 20px; padding: 20px 18px 18px; margin-top: 18px; box-shadow: var(--shadow); }
+.hero h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.4; }
+.hero p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.searchbox { position: relative; }
+.searchbox input { width: 100%; font: inherit; font-size: 17px; padding: 14px 16px 14px 46px; border-radius: 14px;
+                   border: 2px solid var(--line); background: var(--bg); color: var(--fg); outline: none; }
+.searchbox input:focus { border-color: var(--red); }
+.searchbox::before { content: ""; position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; margin-top: -10px;
+                     border: 3px solid var(--muted); border-radius: 50%; }
+.searchbox::after { content: ""; position: absolute; left: 31px; top: 50%; width: 3px; height: 9px; margin-top: 3px;
+                    background: var(--muted); transform: rotate(-45deg); border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { display: inline-flex; align-items: baseline; gap: 4px; font-size: 13px; font-weight: 700; padding: 4px 11px;
+        border-radius: 99px; background: var(--chip); color: var(--chip-fg); text-decoration: none; line-height: 1.5; }
+.chip:hover { filter: brightness(.96); }
+.chip small { font-weight: 400; opacity: .75; }
+.chip.img { background: transparent; border: 1.5px dashed var(--chip-fg); }
+
+/* ---------- 見出し ---------- */
+.sec { margin-top: 28px; }
+.sec-h { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; }
+.sec-h::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--red); }
+.sec-h .count { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 400; }
+
+/* ---------- これから発売（横に流す） ---------- */
+.upcoming { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x mandatory; }
+.up { flex: 0 0 230px; scroll-snap-align: start; background: var(--card); border-radius: 16px; padding: 12px 14px;
+      box-shadow: var(--shadow); text-decoration: none; border-top: 5px solid var(--future); }
+.up .d { font-weight: 800; color: var(--future); font-size: 14px; }
+.up .t { font-weight: 700; font-size: 14px; line-height: 1.5; margin-top: 2px;
+         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.up .m { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ---------- カレンダー ---------- */
+.cal { background: var(--card); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); }
+.calhead { display: flex; align-items: center; justify-content: space-between; }
+.calhead h3 { margin: 0; font-size: 18px; }
+.calhead button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--bg); color: var(--fg);
+                  font-size: 20px; cursor: pointer; }
+.calhead button:hover { background: var(--chip); color: var(--chip-fg); }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.dow { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; padding-bottom: 2px; }
+.dow.sat, .day.sat .n { color: var(--sat); }
+.dow.sun, .day.sun .n { color: var(--sun); }
+.day { min-height: 52px; border: 0; border-radius: 12px; background: var(--bg); padding: 5px 6px; font: inherit; font-size: 13px;
+       color: var(--fg); cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; }
+.day.empty { visibility: hidden; }
+.day.has { background: var(--chip); }
+.day.today { box-shadow: inset 0 0 0 2px var(--red); }
+.day.sel { background: var(--red); }
+.day.sel .n, .day.sel .cnt { color: #fff; }
+.day .n { font-weight: 800; line-height: 1.2; }
+.day .cnt { margin-top: auto; align-self: flex-end; font-size: 11px; font-weight: 800; color: var(--chip-fg); }
+.note { font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
+
+/* ---------- グッズ一覧 ---------- */
+.dayhead { font-size: 13px; font-weight: 800; color: var(--muted); margin: 18px 2px 8px; }
+.items { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; background: var(--card); border-radius: 16px;
+        padding: 12px 14px 12px 12px; box-shadow: var(--shadow); }
+.date { text-align: center; border-radius: 12px; background: var(--chip); color: var(--chip-fg); padding: 6px 0 7px; align-self: start; }
+.date .lab { display: block; font-size: 10px; font-weight: 800; letter-spacing: .05em; }
+.date .md { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.date .y { display: block; font-size: 10px; opacity: .8; }
+.date.future { background: var(--future-soft); color: var(--future); }
+.date.ann { background: var(--bg); color: var(--muted); }
+.body { min-width: 0; }
+.title { font-weight: 700; text-decoration: none; line-height: 1.55; display: block; }
+.title:hover { color: var(--red); }
+.title .ext { display: inline-block; font-size: 12px; margin-left: 4px; color: var(--muted); }
+.maker { display: inline-block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.item .chips { margin-top: 6px; gap: 4px; }
+.item .chip { font-size: 12px; padding: 2px 9px; }
+.empty-msg { color: var(--muted); padding: 18px; text-align: center; background: var(--card); border-radius: 16px; }
+.more { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 2px solid var(--line);
+        background: transparent; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; }
+.more:hover { border-color: var(--red); color: var(--red); }
+
+/* ---------- ポケモン別ページ ---------- */
+.pk-hero { background: var(--card); border-radius: 20px; margin-top: 18px; padding: 22px 18px; box-shadow: var(--shadow);
+           border-left: 8px solid var(--red); }
+.pk-hero .kicker { font-size: 13px; color: var(--muted); font-weight: 700; }
+.pk-hero h1 { margin: 2px 0 6px; font-size: 28px; line-height: 1.3; }
+.pk-hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.back { display: inline-block; margin-top: 22px; font-weight: 700; text-decoration: none; color: var(--chip-fg); }
+
+/* ---------- フッター ---------- */
+footer { background: var(--ink); color: #cfcbd4; margin-top: 40px; }
+footer::before { content: ""; display: block; height: 10px; background: var(--cream); }
+.foot-in { max-width: 880px; margin: 0 auto; padding: 22px 16px 30px; font-size: 12px; line-height: 1.8; }
+.foot-in strong { color: #fff; }
+.foot-in a { color: #fff; }
+.follow { display: inline-block; margin: 4px 0 12px; background: var(--red); color: #fff !important; text-decoration: none;
+          font-weight: 800; font-size: 14px; padding: 9px 16px; border-radius: 99px; }
+
+@media (max-width: 520px) {
+  .hero h1 { font-size: 19px; }
+  .item { grid-template-columns: 56px 1fr; gap: 10px; }
+  .date .md { font-size: 16px; }
+  .top-link span { display: none; }
+  .brand { font-size: 17px; }
+  .day { min-height: 46px; padding: 4px; }
+}
+.up.rsv { border-top-color: var(--red); } .up.rsv .d { color: var(--red); }
+.prose p { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; font-size: 14px; line-height: 1.8; box-shadow: var(--shadow); }
+.prose a { color: var(--chip-fg); font-weight: 700; }
+.foot-in p a { color: #fff; }
