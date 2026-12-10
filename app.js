@@ -72,11 +72,46 @@
   $("clear").onclick = function () { clearAll(); $("listhead").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   // ---------- 推しの名前で探す（ひらがなでも OK） ----------
-  var dl = $("pk");
-  Object.keys(names).forEach(function (p) { var o = document.createElement("option"); o.value = names[p]; dl.appendChild(o); });
+  // 入力候補（ブラウザ標準の候補は並びがばらばらなので自前で出す）。
+  // 入力した文字で始まる名前を先に、その中は 50 音順。図鑑番号とグッズの件数も添える
+  var count = {};
+  items.forEach(function (i) { i.p.forEach(function (p) { count[p] = (count[p] || 0) + 1; }); });
+  var box = $("suggest"), pick = -1;
+  function suggest(raw) {
+    var q = kata(raw.trim());
+    if (!q) { box.hidden = true; return; }
+    var hit = Object.keys(names).filter(function (p) { return names[p].indexOf(q) >= 0; });
+    hit.sort(function (a, b) {
+      var sa = names[a].indexOf(q) === 0 ? 0 : 1, sb = names[b].indexOf(q) === 0 ? 0 : 1;
+      return sa - sb || names[a].localeCompare(names[b], "ja");
+    });
+    pick = -1;
+    if (!hit.length) { box.hidden = true; return; }
+    box.innerHTML = hit.slice(0, 10).map(function (p) {
+      return '<li role="option"><button type="button" data-n="' + esc(names[p]) + '"><span class="no">No.' + ("000" + p).slice(-4) +
+        '</span><span class="nm">' + esc(names[p]) + '</span><span class="ct">' + (count[p] || 0) + "件</span></button></li>";
+    }).join("");
+    box.hidden = false;
+  }
+  function choose(n) { $("q").value = n; box.hidden = true; $("q").dispatchEvent(new Event("input")); box.hidden = true; }
+  box.addEventListener("mousedown", function (e) { e.preventDefault(); });  // 押した瞬間に入力欄のフォーカスが外れて消えないように
+  box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) choose(b.getAttribute("data-n")); });
+  $("q").addEventListener("keydown", function (e) {
+    var bs = box.querySelectorAll("button");
+    if (box.hidden || !bs.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      pick = (pick + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
+      bs.forEach(function (b, k) { b.classList.toggle("on", k === pick); });
+    } else if (e.key === "Enter" && pick >= 0) { e.preventDefault(); choose(bs[pick].getAttribute("data-n")); }
+    else if (e.key === "Escape") { box.hidden = true; }
+  });
+  $("q").addEventListener("blur", function () { box.hidden = true; });
+  $("q").addEventListener("focus", function () { suggest(this.value); });
   function kata(s) { return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }); }
   $("q").addEventListener("input", function () {
     var raw = this.value.trim(), q = kata(raw);
+    suggest(this.value);
     if (!q) { sel = null; cal(); return latest(); }
     // ポケモン名とぴったり同じなら、そのポケモンのタグだけで探す（「プリン」で「プリント」を拾わない）
     var exact = Object.keys(names).filter(function (p) { return names[p] === q; });

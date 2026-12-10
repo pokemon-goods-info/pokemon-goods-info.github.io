@@ -168,3 +168,13 @@ footer::before { content: ""; display: block; height: 10px; background: var(--cr
 .clear { display: block; width: 100%; margin: -2px 0 12px; padding: 10px 12px; border-radius: 12px; border: 2px dashed var(--chip-fg);
          background: var(--chip); color: var(--chip-fg); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 .clear[hidden] { display: none; }
+/* 入力候補 */
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 6px;
+           background: var(--card); border-radius: 14px; box-shadow: 0 10px 30px rgba(43, 43, 51, .18); max-height: 360px; overflow-y: auto; }
+.suggest[hidden] { display: none; }
+.suggest button { width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 9px 10px; border: 0; border-radius: 10px;
+                  background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.suggest button:hover, .suggest button.on { background: var(--chip); }
+.suggest .no { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; width: 62px; flex: none; }
+.suggest .nm { font-weight: 800; }
+.suggest .ct { margin-left: auto; font-size: 12px; color: var(--chip-fg); font-weight: 700; }
