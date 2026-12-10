@@ -152,3 +152,16 @@ footer::before { content: ""; display: block; height: 10px; background: var(--cr
 .up-img { display: block; margin: -12px -14px 8px; aspect-ratio: 1.91 / 1; overflow: hidden; border-radius: 12px 12px 0 0; background: var(--bg); }
 .up-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 520px) { .thumb { margin: -12px -14px 2px -12px; } }
+/* PC 幅: カードを横に並べ、画像が大きくなりすぎないようにする */
+@media (min-width: 760px) {
+  .top-in, main, .foot-in { max-width: 1080px; }
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .up { flex-basis: 250px; }
+}
+@media (min-width: 1040px) {
+  .items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.items > .dayhead { grid-column: 1 / -1; list-style: none; margin: 10px 2px -2px; }
+.items > .dayhead:first-child { margin-top: 0; }
+/* PC 幅ではカードの日付で足りるので、日付の見出しは出さずに詰めて並べる */
+@media (min-width: 760px) { .items > .dayhead { display: none; } }

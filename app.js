@@ -44,14 +44,13 @@
     if (!shown.length) out = '<p class="empty-msg">見つかりませんでした。別の名前でも探してみてください。</p>';
     var chunk = shown.slice(0, limit);
     var buf = [];
+    // 日付の見出しもカードと同じ並びに入れる（PC で横に並べたとき、1 日 1 件でも列が空かないように）
     chunk.forEach(function (i) {
       var k = key(i);
       if (grouped && k !== last) {
-        if (buf.length) out += '<ul class="items">' + buf.join("") + "</ul>";
-        buf = [];
         var d = dt(k);
-        out += '<h3 class="dayhead">' + (d.getFullYear() !== today.getFullYear() ? d.getFullYear() + "年" : "") +
-          (d.getMonth() + 1) + "月" + d.getDate() + "日（" + W[d.getDay()] + "）</h3>";
+        buf.push('<li class="dayhead">' + (d.getFullYear() !== today.getFullYear() ? d.getFullYear() + "年" : "") +
+          (d.getMonth() + 1) + "月" + d.getDate() + "日（" + W[d.getDay()] + "）</li>");
         last = k;
       }
       buf.push(card(i));
