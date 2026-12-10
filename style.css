@@ -165,3 +165,6 @@ footer::before { content: ""; display: block; height: 10px; background: var(--cr
 .items > .dayhead:first-child { margin-top: 0; }
 /* PC 幅ではカードの日付で足りるので、日付の見出しは出さずに詰めて並べる */
 @media (min-width: 760px) { .items > .dayhead { display: none; } }
+.clear { display: block; width: 100%; margin: -2px 0 12px; padding: 10px 12px; border-radius: 12px; border: 2px dashed var(--chip-fg);
+         background: var(--chip); color: var(--chip-fg); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.clear[hidden] { display: none; }

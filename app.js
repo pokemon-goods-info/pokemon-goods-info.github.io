@@ -37,6 +37,7 @@
     shown = list; limit = 30;
     $("listhead").firstChild.nodeValue = head + " ";
     $("count").textContent = list.length ? list.length + " 件" : "";
+    $("clear").hidden = false;  // 絞り込んだ一覧には、解除ボタンを出す（新着一覧では latest() が隠す）
     draw(grouped);
   }
   function draw(grouped) {
@@ -61,7 +62,14 @@
     var m = $("more");
     if (m) m.onclick = function () { limit += 30; draw(grouped); };
   }
-  function latest() { render("新着グッズ", items, true); }
+  function latest() { render("新着グッズ", items, true); $("clear").hidden = true; }
+  // 日付の選択・名前の検索を解除して、すべての新着グッズに戻す
+  function clearAll() {
+    sel = null; $("q").value = "";
+    if (typeof cal === "function") cal();
+    latest();
+  }
+  $("clear").onclick = function () { clearAll(); $("listhead").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   // ---------- 推しの名前で探す（ひらがなでも OK） ----------
   var dl = $("pk");
@@ -69,7 +77,7 @@
   function kata(s) { return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }); }
   $("q").addEventListener("input", function () {
     var raw = this.value.trim(), q = kata(raw);
-    if (!q) return latest();
+    if (!q) { sel = null; cal(); return latest(); }
     // ポケモン名とぴったり同じなら、そのポケモンのタグだけで探す（「プリン」で「プリント」を拾わない）
     var exact = Object.keys(names).filter(function (p) { return names[p] === q; });
     var ids = exact.length ? exact : Object.keys(names).filter(function (p) { return names[p].indexOf(q) >= 0; });
@@ -131,6 +139,8 @@
   }
   $("grid").addEventListener("click", function (e) {
     var b = e.target.closest("button.day"); if (!b) return;
+    // 選んでいる日をもう一度押したら、選択を解除して新着一覧に戻る
+    if (b.getAttribute("data-k") === sel) { clearAll(); return; }
     sel = b.getAttribute("data-k"); cal();
     var d = dt(sel);
     render((d.getMonth() + 1) + "月" + d.getDate() + "日（" + W[d.getDay()] + "）の発売・予約", byDay[sel] || [], false);
