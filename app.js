@@ -90,7 +90,7 @@
     box.innerHTML = hit.slice(0, 10).map(function (p) {
       var c = count[p] || 0;
       return '<li role="option"><button type="button" data-n="' + esc(all[p]) + '"><span class="no">No.' + ("000" + p).slice(-4) +
-        '</span><span class="nm">' + esc(all[p]) + '</span><span class="ct' + (c ? "" : " zero") + '">' + (c ? c + "件" : "まだなし") + "</span></button></li>";
+        '</span><span class="nm">' + esc(all[p]) + '</span><span class="ct' + (c ? "" : " zero") + '">' + (c ? c + "件" : "見つかりません") + "</span></button></li>";
     }).join("");
     box.hidden = false;
   }
