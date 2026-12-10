@@ -106,13 +106,13 @@
   box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) choose(b.getAttribute("data-n")); });
   $("q").addEventListener("keydown", function (e) {
     var bs = box.querySelectorAll("button");
-    if (e.key === "Enter" && (box.hidden || pick < 0)) { e.preventDefault(); toResults(); return; }  // キーボードの「検索」
+    if (e.isComposing || e.keyCode === 229) return;  // 日本語入力の変換を確定する Enter には何もしない（勝手に移動しない）
     if (box.hidden || !bs.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       pick = (pick + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
       bs.forEach(function (b, k) { b.classList.toggle("on", k === pick); });
-    } else if (e.key === "Enter" && pick >= 0) { e.preventDefault(); choose(bs[pick].getAttribute("data-n")); }
+    } else if (e.key === "Enter" && pick >= 0) { e.preventDefault(); choose(bs[pick].getAttribute("data-n")); }  // ↑↓ で候補を選んだときだけ
     else if (e.key === "Escape") { box.hidden = true; }
   });
   $("q").addEventListener("blur", function () { box.hidden = true; });
